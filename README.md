@@ -27,7 +27,7 @@ cp -R aws-deploy-static-site/skills/portfolio-builder ~/.kiro/skills/
 cp -R aws-deploy-static-site/skills/portfolio-builder ~/.claude/skills/
 ```
 
-Then ask your agent something like *"build me a portfolio site and deploy it"*. It will ask which AWS profile and region to use and get your confirmation before creating anything in your account. Preview all styles by opening `skills/portfolio-builder/assets/style-gallery.html`.
+Then ask your agent something like *"build me a portfolio site and deploy it"*. It opens a live preview on your machine first and iterates until you approve it. Only then does it offer to deploy it (or give you the commands to run yourself) into **your own AWS account**: it asks which AWS profile and region to use, shows you the account id to confirm, and waits for your yes before creating anything. No AWS account yet? The skill walks you through setting one up. Preview all styles by opening `skills/portfolio-builder/assets/style-gallery.html`.
 
 ## Quick Start
 
