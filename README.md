@@ -13,6 +13,22 @@ A powerful CLI tool that simplifies the deployment of static websites and Single
 - 🌐 HTTPS enabled by default
 - 🎯 Interactive CLI interface
 
+## Portfolio Builder skill (for Kiro and Claude Code)
+
+`skills/portfolio-builder/` is an agent skill that turns a conversation into a live website. Your AI agent interviews you (personal brand or business), lets you pick one of 9 design styles (neo-brutalism, Swiss editorial, glassmorphism, retro terminal, bento grid, warm organic, Y2K, claymorphism, zine), builds a static portfolio site, and deploys it to AWS (private S3 + CloudFront, HTTPS) by running the AWS CLI itself. It does not need the Go tool in this repo, only the [AWS CLI v2](https://aws.amazon.com/cli/) with a configured profile.
+
+Install it by copying the folder into your agent's skills directory:
+
+```bash
+git clone https://github.com/youssefframy/aws-deploy-static-site.git
+# Kiro
+cp -R aws-deploy-static-site/skills/portfolio-builder ~/.kiro/skills/
+# Claude Code
+cp -R aws-deploy-static-site/skills/portfolio-builder ~/.claude/skills/
+```
+
+Then ask your agent something like *"build me a portfolio site and deploy it"*. It will ask which AWS profile and region to use and get your confirmation before creating anything in your account. Preview all styles by opening `skills/portfolio-builder/assets/style-gallery.html`.
+
 ## Quick Start
 
 ### Option 1: Pre-built Binary
