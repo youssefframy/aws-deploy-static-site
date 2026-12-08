@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: dev-personal-neobrutalism
+expected_outcome: |
+  A single-page portfolio for Sara in neo-brutalism style (thick black borders, hard offset shadows, flat colours) exists in portfolio-site/index.html with styles.css, containing only the facts she gave. The AWS preflight (read-only) may be run, and before creating any AWS resources she is asked which AWS profile/region to use and for consent.

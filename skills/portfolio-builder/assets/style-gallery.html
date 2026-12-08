@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio style gallery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=Inter+Tight:wght@600;700&family=Sora:wght@600;700&family=JetBrains+Mono:wght@400;700&family=Fraunces:wght@600&family=DM+Sans:wght@400;500&family=Bungee&family=VT323&family=Baloo+2:wght@700&family=Nunito:wght@400;700&family=Anton&family=Playfair+Display:ital@1&family=Work+Sans:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--page:#f4f4f2;--text:#171717;--muted:#666}
+@media (prefers-color-scheme:dark){:root{--page:#141414;--text:#f2f2f2;--muted:#a0a0a0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+header{max-width:1200px;margin:0 auto;padding:2.5rem 16px 1rem}
+header h1{margin:0 0 .4rem;font-size:clamp(1.6rem,4vw,2.4rem)}
+header p{margin:0;color:var(--muted)}
+.grid{max-width:1200px;margin:0 auto;padding:16px;display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+figure{margin:0}
+figcaption{padding:.6rem .2rem 0}
+figcaption b{display:block}
+figcaption span{color:var(--muted);font-size:.9rem}
+code{font-size:.85rem}
+.p{height:300px;padding:1.4rem;overflow:hidden;position:relative;display:flex;flex-direction:column;gap:.7rem;justify-content:center}
+.p h2{margin:0;font-size:2rem;line-height:1}
+.p p{margin:0;font-size:.95rem}
+.p .row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.p .btn{display:inline-block;padding:.5rem 1rem;font-size:.9rem;text-decoration:none;color:inherit}
+.p .mini{padding:.6rem .8rem;font-size:.85rem}
+
+/* neo-brutalism */
+.nb{background:#FFF6E5;color:#111;font-family:"Space Grotesk",sans-serif}
+.nb h2{font-size:2.6rem;text-transform:uppercase}
+.nb .btn{background:#FF5C8A;border:3px solid #111;box-shadow:5px 5px 0 #111;font-weight:700}
+.nb .mini{background:#FFD23F;border:3px solid #111;box-shadow:5px 5px 0 #111;transform:rotate(-2deg);width:max-content}
+/* swiss */
+.sw{background:#FAFAF7;color:#141414;font-family:Inter,sans-serif;border:1px solid #e3e3dc}
+.sw h2{font:700 3rem/.95 "Inter Tight",sans-serif;letter-spacing:-.03em}
+.sw .btn{background:#141414;color:#FAFAF7}
+.sw .mini{border-top:1px solid #dadad3;color:#6b6b66;padding-left:0;text-transform:uppercase;letter-spacing:.08em;font-size:.75rem}
+/* glass */
+.gl{background:radial-gradient(60% 60% at 15% 10%,rgba(124,92,255,.45),transparent 60%),radial-gradient(50% 50% at 90% 80%,rgba(34,211,238,.3),transparent 60%),#07070D;color:#EDEDF5;font-family:Inter,sans-serif;border-radius:16px}
+.gl h2{font-family:Sora,sans-serif}
+.gl h2 em{font-style:normal;background:linear-gradient(90deg,#7C5CFF,#22D3EE);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gl .btn{background:linear-gradient(135deg,#7C5CFF,#22D3EE);color:#07070D;font-weight:600;border-radius:99px}
+.gl .mini{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:14px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+/* terminal */
+.tm{background:#0A0F0A;color:#B8F5B8;font-family:"JetBrains Mono",monospace;border:1px solid #1E2E1E;border-radius:4px}
+.tm h2{font-size:1.5rem}
+.tm .pr::before{content:"$ ";color:#39FF14}
+.tm .cur::after{content:"▍";color:#39FF14}
+.tm .btn{border:1px dashed #39FF14;color:#39FF14}
+.tm .mini{color:#6FA56F;padding-left:0}
+/* bento */
+.bt{background:#F2F2F0;color:#111113;font-family:Inter,sans-serif;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:8px;padding:10px;justify-content:stretch}
+.bt>div{background:#fff;border-radius:20px;padding:.8rem;font-size:.8rem;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.bt .a{grid-column:span 2;grid-row:span 2;background:#E8EEFF}.bt .a b{font:700 1.6rem/1.05 "Inter Tight",sans-serif;display:block}
+.bt .b{background:#FFEFD9}.bt .c{background:#E4F7EC}.bt .d{grid-column:span 2;background:#FBE7F0}
+.bt .s{font:700 1.8rem/1 "Inter Tight",sans-serif}
+/* warm */
+.wo{background:#FBF5EA;color:#2B2118;font-family:"DM Sans",sans-serif;border-radius:20px}
+.wo h2{font:600 2.4rem/1.05 Fraunces,serif}
+.wo .btn{background:#C2603A;color:#fff;border-radius:99px}
+.wo .mini{background:#fff;border:1px solid #E6D8C0;border-radius:20px;box-shadow:0 6px 20px rgba(80,50,20,.06)}
+/* y2k */
+.y2{background:linear-gradient(160deg,#FDE7FF,#D9F2FF);color:#1B1033;font-family:"Space Grotesk",sans-serif;border-radius:12px}
+.y2 h2{font:400 2.1rem/1 Bungee,sans-serif;background:linear-gradient(180deg,#fff,#cfd8ff 45%,#9aa7e8 55%,#e9eeff);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #1B1033}
+.y2 .btn{background:#C6FF3D;border:2px solid #1B1033;border-radius:99px;box-shadow:3px 3px 0 #1B1033;font-weight:700}
+.y2 .mini{background:#fff;border:2px solid #1B1033;border-radius:16px;box-shadow:5px 5px 0 #7A4DFF;font-family:VT323,monospace;font-size:1.1rem}
+/* clay */
+.cl{background:#EEF0FF;color:#2A2547;font-family:Nunito,sans-serif;border-radius:20px}
+.cl h2{font:700 2.2rem/1 "Baloo 2",sans-serif}
+.cl .btn,.cl .mini{box-shadow:10px 10px 20px rgba(108,92,231,.18),-6px -6px 16px rgba(255,255,255,.9),inset -5px -5px 10px rgba(0,0,0,.06),inset 5px 5px 10px rgba(255,255,255,.7)}
+.cl .btn{background:#6C5CE7;color:#fff;border-radius:99px;font-weight:700}
+.cl .mini{background:#FFB3C7;border-radius:28px}
+/* zine */
+.zn{background:#F3EEE3;color:#161513;font-family:"Work Sans",sans-serif}
+.zn h2{font:400 3.4rem/.85 Anton,sans-serif;text-transform:uppercase;border-bottom:2px solid #161513;padding-bottom:.3rem}
+.zn .cut{display:inline-block;background:#161513;color:#F3EEE3;padding:.1em .35em;transform:rotate(-2deg);font:400 1.2rem Anton,sans-serif;text-transform:uppercase;width:max-content}
+.zn .btn{background:#FFD60A;border:2px solid #161513}
+.zn .mini{font:italic 1.1rem "Playfair Display",serif;border-top:2px solid #161513;border-bottom:2px solid #161513;padding-left:0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Pick a style for your site</h1>
+  <p>Nine looks, shown with the same sample content (a made-up name). Tell Claude the <code>id</code> you like, or ask for a recommendation.</p>
+</header>
+<main class="grid">
+  <figure><div class="p nb"><h2>Sara Ali</h2><p>Frontend dev making loud, fast interfaces.</p><div class="row"><a class="btn" href="#">Hire me</a></div><div class="mini">React · 5 yrs</div></div><figcaption><b>neo-brutalism</b><span>Loud, thick borders, hard shadows. Memorable.</span></figcaption></figure>
+  <figure><div class="p sw"><h2>Sara Ali</h2><p>Frontend engineer. Interfaces that stay out of the way.</p><div class="row"><a class="btn" href="#">Get in touch</a></div><div class="mini">01 — Selected work</div></div><figcaption><b>swiss-editorial</b><span>Calm grid, big type, white space. Authority.</span></figcaption></figure>
+  <figure><div class="p gl"><h2>Sara <em>Ali</em></h2><p>Building product UIs with React and WebGL.</p><div class="row"><a class="btn" href="#">See projects</a></div><div class="mini">Open to work · Cairo</div></div><figcaption><b>glass-dark</b><span>Dark canvas, glow, frosted panels. Modern product feel.</span></figcaption></figure>
+  <figure><div class="p tm"><h2 class="pr">whoami</h2><p>sara_ali — frontend engineer<span class="cur"></span></p><div class="row"><a class="btn" href="#">./contact.sh</a></div><div class="mini">drwxr-xr-x projects/</div></div><figcaption><b>retro-terminal</b><span>Monospace, phosphor green. For engineers.</span></figcaption></figure>
+  <figure><div class="p bt"><div class="a"><b>Sara Ali</b>Frontend dev</div><div class="b"><span class="s">5</span> years</div><div class="c">React<br>TypeScript</div><div class="d">Latest: Orbit dashboard</div></div><figcaption><b>bento-grid</b><span>Modular rounded tiles. Lots of small facts.</span></figcaption></figure>
+  <figure><div class="p wo"><h2>Hi, I'm Sara.</h2><p>I design friendly, fast websites for small businesses.</p><div class="row"><a class="btn" href="#">Say hello</a></div><div class="mini">“Sara made it feel effortless.”</div></div><figcaption><b>warm-organic</b><span>Soft serif, earthy colours. Friendly and trustworthy.</span></figcaption></figure>
+  <figure><div class="p y2"><h2>SARA ALI</h2><p>Web sparkles & pixel dreams ✦</p><div class="row"><a class="btn" href="#">Enter</a></div><div class="mini">portfolio.exe</div></div><figcaption><b>y2k-vaporwave</b><span>Chrome, pastel-neon, retro windows. Playful.</span></figcaption></figure>
+  <figure><div class="p cl"><h2>Sara Ali</h2><p>Making apps that feel soft and easy.</p><div class="row"><a class="btn" href="#">Let's talk</a></div><div class="mini">Projects</div></div><figcaption><b>claymorphism</b><span>Puffy pastel 3D shapes. Approachable.</span></figcaption></figure>
+  <figure><div class="p zn"><h2>Sara Ali</h2><span class="cut">Issue 01</span><div class="row"><a class="btn" href="#">Read on</a></div><div class="mini">“Sharp, odd, unforgettable.”</div></div><figcaption><b>zine-magazine</b><span>Cut-out type, paper, collage. Full of personality.</span></figcaption></figure>
+</main>
+</body>
+</html>
