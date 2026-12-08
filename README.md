@@ -1,4 +1,102 @@
-# AWS Static Site Deployment Tool
+# Portfolio Builder + AWS Static Site Deployment
+
+> This repo has two parts. **Start with the [Portfolio Builder skill](#portfolio-builder-skill-step-by-step-guide)** if you want a website for yourself or your business. The Go CLI further down is the optional, lower-level deployment tool.
+
+## Portfolio Builder skill: step-by-step guide
+
+Tell your AI agent about yourself or your business, pick a design, preview the site on your own computer, and publish it on **your own AWS account** (private S3 bucket + CloudFront, HTTPS). No coding needed.
+
+### Before you start
+| You need | Why |
+|---|---|
+| An AI coding agent: [Kiro](https://kiro.dev) or [Claude Code](https://claude.com/claude-code) | It runs the skill |
+| An AWS account of your own | The site and its (small) bill live there |
+| [AWS CLI v2](https://aws.amazon.com/cli/) logged in to that account | The agent uses it to deploy |
+| `python3` (preinstalled on macOS/Linux) or Node.js | Runs the local preview |
+
+### Step 1. Get an AWS account (skip if you have one)
+1. Sign up at [aws.amazon.com](https://aws.amazon.com) (email + payment card).
+2. Don't use the root login day to day. In the AWS console create an administrator user with **IAM Identity Center** (recommended) or an IAM user.
+
+### Step 2. Install the AWS CLI and log in
+1. Install AWS CLI v2 from the link above.
+2. Log in: `aws configure sso` (Identity Center) or `aws configure` (IAM user). Type keys only in your own terminal, never in a chat with the agent.
+3. Check it works: `aws sts get-caller-identity --profile <your-profile>` should print your account id.
+
+### Step 3. Install the skill
+```bash
+git clone https://github.com/youssefframy/aws-deploy-static-site.git
+# Kiro
+cp -R aws-deploy-static-site/skills/portfolio-builder ~/.kiro/skills/
+# or Claude Code
+cp -R aws-deploy-static-site/skills/portfolio-builder ~/.claude/skills/
+```
+(Windows PowerShell: `Copy-Item -Recurse aws-deploy-static-site\skills\portfolio-builder $HOME\.kiro\skills\`.) Start a new agent session so it picks the skill up.
+
+### Step 4. Ask for your site
+Open your agent in an empty folder and say something like:
+- *"Build me a portfolio site and deploy it."*
+- *"I run a bakery in Alexandria, make me a website."*
+
+### Step 5. Answer the interview
+The agent asks a few questions at a time: personal brand or business, your name/brand and what you do, what visitors should do, your projects or services, proof (clients, results, reviews), contact details and socials. Have your photo, logo or CV file paths ready. It only uses what you tell it and never invents projects, numbers or testimonials.
+
+### Step 6. Pick a style
+The agent opens a gallery (`skills/portfolio-builder/assets/style-gallery.html`) and recommends two styles for you:
+
+| Style | Feels like |
+|---|---|
+| neo-brutalism | loud, thick borders, hard shadows |
+| swiss-editorial | calm grid, big type, white space |
+| glass-dark | dark, glowing, frosted panels |
+| retro-terminal | green-on-black command line |
+| bento-grid | modular rounded tiles |
+| warm-organic | soft serif, earthy, friendly |
+| y2k-vaporwave | chrome, pastel-neon, playful |
+| claymorphism | puffy 3D pastel shapes |
+| zine-magazine | collage, cut-out type |
+
+### Step 7. Preview on your computer
+The agent builds the site into `portfolio-site/`, starts a local server and opens `http://localhost:8080` in your browser. Nothing is online yet and AWS is not touched. Ask for changes ("bigger headline", "try the zine style", "add my GitHub") and refresh until you like it, then say you approve.
+
+### Step 8. Choose how to deploy
+After you approve, the agent offers:
+1. **Deploy it for me**: the agent runs the AWS commands with your profile.
+2. **I'll do it myself**: it gives you the exact commands (your bucket name and region filled in) to run whenever you want.
+3. **Not now**: the site stays in `portfolio-site/`.
+
+### Step 9. Deploy (option 1)
+The agent will:
+1. Ask which **AWS profile** and **region** to use (default `us-east-1`) and suggest a unique **bucket name**.
+2. Run read-only checks and show your **AWS account id**. Confirm it is your own account.
+3. Tell you what it will create and wait for your **yes**: a private S3 bucket, a CloudFront distribution with HTTPS, and the access rule that lets only CloudFront read the bucket.
+4. Run the commands one by one, stopping at the first error.
+5. Give you the `https://xxxx.cloudfront.net` link and save `.portfolio-deploy.json` (so it knows your site later).
+
+CloudFront takes **5-15 minutes** to go live; an "access denied" page at first is normal.
+
+### Step 10. Update the site later
+Open the same folder and ask *"update my portfolio, add this new project"*. The agent previews the change locally, then re-uploads the files and clears the CloudFront cache. It won't create a second site.
+
+### Cost, safety and clean-up
+- The bucket is private (public access blocked). Visitors only reach the site through CloudFront over HTTPS.
+- You pay AWS directly. A small portfolio typically costs cents per month; set a budget alert in AWS Billing if you want a guardrail.
+- Custom domain (`yourname.com`)? Ask the agent; it needs a free ACM certificate and a DNS record, and is a separate step from the first deploy.
+- To remove everything, ask *"tear down my portfolio"*. The agent confirms the exact bucket and distribution before deleting anything.
+
+### Troubleshooting
+| Problem | Fix |
+|---|---|
+| Agent doesn't use the skill | Start a new session; check the folder is `~/.kiro/skills/portfolio-builder` (or `~/.claude/skills/...`) and contains `SKILL.md` |
+| "Unable to locate credentials" / token expired | `aws sso login --profile <name>`, or re-run `aws configure` |
+| "Bucket already exists" | Bucket names are global; let the agent pick a new suffix |
+| Site shows "Access denied" right after deploy | Wait up to 15 minutes |
+| Changes don't show after an update | Hard-refresh the browser (Cmd/Ctrl+Shift+R) |
+| Preview port busy | The agent tries the next port (8081, 8082...) |
+
+---
+
+## Go CLI: AWS Static Site Deployment Tool
 
 A powerful CLI tool that simplifies the deployment of static websites and Single Page Applications (SPAs) to AWS using S3 and CloudFront.
 
@@ -12,22 +110,6 @@ A powerful CLI tool that simplifies the deployment of static websites and Single
 - 💨 Optimal caching configuration
 - 🌐 HTTPS enabled by default
 - 🎯 Interactive CLI interface
-
-## Portfolio Builder skill (for Kiro and Claude Code)
-
-`skills/portfolio-builder/` is an agent skill that turns a conversation into a live website. Your AI agent interviews you (personal brand or business), lets you pick one of 9 design styles (neo-brutalism, Swiss editorial, glassmorphism, retro terminal, bento grid, warm organic, Y2K, claymorphism, zine), builds a static portfolio site, and deploys it to AWS (private S3 + CloudFront, HTTPS) by running the AWS CLI itself. It does not need the Go tool in this repo, only the [AWS CLI v2](https://aws.amazon.com/cli/) with a configured profile.
-
-Install it by copying the folder into your agent's skills directory:
-
-```bash
-git clone https://github.com/youssefframy/aws-deploy-static-site.git
-# Kiro
-cp -R aws-deploy-static-site/skills/portfolio-builder ~/.kiro/skills/
-# Claude Code
-cp -R aws-deploy-static-site/skills/portfolio-builder ~/.claude/skills/
-```
-
-Then ask your agent something like *"build me a portfolio site and deploy it"*. It opens a live preview on your machine first and iterates until you approve it. Only then does it offer to deploy it (or give you the commands to run yourself) into **your own AWS account**: it asks which AWS profile and region to use, shows you the account id to confirm, and waits for your yes before creating anything. No AWS account yet? The skill walks you through setting one up. Preview all styles by opening `skills/portfolio-builder/assets/style-gallery.html`.
 
 ## Quick Start
 
