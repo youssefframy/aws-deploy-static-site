@@ -6,6 +6,15 @@ Commands are bash. On Windows PowerShell, set variables with `$B="..."` instead 
 
 Run one command at a time, check it succeeded before the next, and on any error stop and report what was already created. Do not delete or retry-with-a-new-name silently.
 
+## Your own AWS account
+The site is deployed into the user's own AWS account, and that account is billed. Never use credentials or a profile that is not theirs. For a company site, use the company's account only with the account owner's approval.
+
+If they have no account or no CLI login yet, walk them through it (never ask them to paste keys or passwords in chat):
+1. Create an account at https://aws.amazon.com (requires an email and a payment card).
+2. Do not use the root login for daily work. In the console create an administrator user with IAM Identity Center (recommended) or an IAM user with the permissions listed below.
+3. Install AWS CLI v2 (https://aws.amazon.com/cli) and log in: `aws configure sso` for Identity Center, or `aws configure` for an IAM user's access key (typed in their own terminal).
+4. Check: `aws sts get-caller-identity --profile <name>` prints their account id.
+
 ## 0. Inputs (ask the user, never assume)
 - `PROFILE`: show `aws configure list-profiles`. Use whatever they choose.
 - `REGION`: default `us-east-1`.
@@ -25,7 +34,7 @@ ACCOUNT=$(aws sts get-caller-identity --profile "$PROFILE" --query Account --out
 aws s3api head-bucket --bucket "$BUCKET" --profile "$PROFILE" 2>&1 | head -1
 ```
 `head-bucket` reading: **404 Not Found** = name is free (good). **403 Forbidden** = taken by someone else, pick another. Success with no output = you already own it (stop and ask; probably a previous attempt).
-Tell the user the account id you will deploy into and make sure they recognise it.
+Show the user the account id and ask them to confirm it is their own account (it will own the site and the bill). If they do not recognise it, stop.
 
 ## 2. Create (needs the user's explicit yes first)
 Before asking, say what will be created: a private S3 bucket, a CloudFront origin access control, and a CloudFront distribution (HTTPS, free default `*.cloudfront.net` domain). Cost for a small site is typically cents a month or free tier.
