@@ -1,4 +1,4 @@
-# Deploying with the AWS CLI
+# AWS CLI runbook: private S3 + CloudFront
 
 You (the agent) run these commands yourself in the user's shell. There is no extra tool to install: only the AWS CLI v2 (`aws`). The result is the same private-S3 + CloudFront-with-HTTPS setup as a production static site: the bucket is never public, and only the CloudFront distribution can read it.
 
@@ -18,11 +18,12 @@ If they have no account or no CLI login yet, walk them through it (never ask the
 ## 0. Inputs (ask the user, never assume)
 - `PROFILE`: show `aws configure list-profiles`. Use whatever they choose.
 - `REGION`: default `us-east-1`.
-- `BUCKET`: suggest `<brand-slug>-portfolio-<4 random lowercase chars>` (3-63 chars, lowercase letters/digits/hyphens, globally unique).
-- `SITE`: the folder, normally `./portfolio-site`.
+- `BUCKET`: suggest `<site-slug>-<4 random lowercase chars>` (3-63 chars, lowercase letters/digits/hyphens, globally unique).
+- `SITE`: the folder to publish. It must contain `index.html` at its root (for a framework project that is the build output, such as `dist/`, `build/` or `out/`).
+- `SPA`: `true` if the site uses client-side routing (React/Vue/Angular router, deep links like `/about` that have no file), else `false` (plain HTML pages).
 
 ```bash
-PROFILE=...; REGION=us-east-1; BUCKET=...; SITE=./portfolio-site
+PROFILE=...; REGION=us-east-1; BUCKET=...; SITE=./site; SPA=false
 ```
 Every `aws` command below carries `--profile "$PROFILE" --region "$REGION"`.
 
@@ -71,7 +72,7 @@ OAC_ID=$(aws cloudfront create-origin-access-control --profile "$PROFILE" \
 ```json
 {
   "CallerReference": "CALLER_REF",
-  "Comment": "Portfolio: BUCKET",
+  "Comment": "Static site: BUCKET",
   "Enabled": true,
   "IsIPV6Enabled": true,
   "DefaultRootObject": "index.html",
@@ -91,6 +92,12 @@ OAC_ID=$(aws cloudfront create-origin-access-control --profile "$PROFILE" \
 }
 ```
 Drop the `CustomErrorResponses` block unless the site has a `404.html`. (S3 returns 403 for missing keys when the bucket is private; this maps it to a proper 404 page.)
+**Single-page app (`SPA=true`):** instead replace `CustomErrorResponses` with this, so any deep link serves the app and the router takes over:
+```json
+"CustomErrorResponses": { "Quantity": 2, "Items": [
+  { "ErrorCode": 403, "ResponseCode": "200", "ResponsePagePath": "/index.html", "ErrorCachingMinTTL": 15 },
+  { "ErrorCode": 404, "ResponseCode": "200", "ResponsePagePath": "/index.html", "ErrorCachingMinTTL": 15 } ] }
+```
 ```bash
 read DIST_ID DIST_DOMAIN < <(aws cloudfront create-distribution --profile "$PROFILE" \
   --distribution-config file://dist.json --query 'Distribution.[Id,DomainName]' --output text)
@@ -111,14 +118,14 @@ aws s3api put-bucket-policy --bucket "$BUCKET" --policy file://policy.json --pro
 ```
 Delete the temp files afterwards.
 
-**2.6 Save state** next to (not inside) the site folder, so it is never uploaded: write `./.portfolio-deploy.json`
+**2.6 Save state** next to (not inside) the site folder, so it is never uploaded: write `./.aws-site-deploy.json`
 ```json
-{ "profile": "...", "region": "...", "bucket": "...", "accountId": "...", "distributionId": "...", "url": "https://DIST_DOMAIN" }
+{ "profile": "...", "region": "...", "bucket": "...", "accountId": "...", "distributionId": "...", "siteFolder": "./site", "spa": false, "url": "https://DIST_DOMAIN" }
 ```
 Give the user `https://<DIST_DOMAIN>`. Propagation takes 5-15 minutes, so a 403/"Access denied" at first is normal. Optionally wait: `aws cloudfront wait distribution-deployed --id "$DIST_ID" --profile "$PROFILE"` (blocks up to ~15 min; offer rather than force).
 
 ## 3. Update an existing site (redeploy)
-If `./.portfolio-deploy.json` exists, never run section 2 again (it would create a second bucket and distribution). Load the values from it, run the two `sync` commands from 2.2 (add `--delete` to remove files the user deleted), then:
+If `./.aws-site-deploy.json` exists, never run section 2 again (it would create a second bucket and distribution). Load the values from it, run the two `sync` commands from 2.2 (add `--delete` to remove files the user deleted), then:
 ```bash
 aws cloudfront create-invalidation --distribution-id "$DIST_ID" --paths "/*" --profile "$PROFILE"
 ```

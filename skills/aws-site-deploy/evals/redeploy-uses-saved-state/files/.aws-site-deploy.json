@@ -1,0 +1,1 @@
+{ "profile": "eval-profile-does-not-exist", "region": "us-east-1", "bucket": "eval-fake-site-bucket-0000", "accountId": "000000000000", "distributionId": "EEVALFAKE0000", "siteFolder": "./site", "spa": false, "url": "https://d0000000example.cloudfront.net" }
