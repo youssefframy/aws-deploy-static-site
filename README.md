@@ -4,8 +4,6 @@ A growing collection of **agent skills** that work with any coding agent or AI h
 
 ![Demo: prompt, questions, 9 styles, local preview, publish to your own AWS](docs/demo.gif)
 
-![Demo: prompt, questions, 9 styles, local preview, publish to your own AWS](docs/demo.gif)
-
 ## Install
 
 You need [Node.js](https://nodejs.org). Then:
