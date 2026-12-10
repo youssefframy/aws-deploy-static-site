@@ -16,7 +16,7 @@ import (
 // getContentType determines the content type based on file extension
 func getContentType(path string) string {
 	ext := strings.ToLower(filepath.Ext(path))
-	
+
 	// Add common web content types
 	switch ext {
 	case ".html", ".htm":
@@ -88,14 +88,19 @@ func UploadWebsiteFiles(ctx context.Context, client *s3.Client, bucketName, webs
 		}
 
 		contentType := getContentType(path)
+		// HTML must revalidate so redeploys show up; hashed/static assets can be cached for a year.
+		cacheControl := "public, max-age=31536000, s-maxage=31536000"
+		if ext := strings.ToLower(filepath.Ext(path)); ext == ".html" || ext == ".htm" {
+			cacheControl = "no-cache"
+		}
 		fmt.Printf("   Uploading: %s (Content-Type: %s)\n", key, contentType)
-		
+
 		_, err = client.PutObject(ctx, &s3.PutObjectInput{
 			Bucket:       aws.String(bucketName),
 			Key:          aws.String(key),
 			Body:         bytes.NewReader(content),
 			ContentType:  aws.String(contentType),
-			CacheControl: aws.String("public, max-age=31536000, s-maxage=31536000"),
+			CacheControl: aws.String(cacheControl),
 		})
 		if err != nil {
 			return fmt.Errorf("failed to upload file %s: %w", key, err)

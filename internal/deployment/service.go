@@ -2,6 +2,7 @@ package deployment
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 
 	"aws-deploy-static-site/internal/aws"
@@ -91,4 +92,31 @@ func (s *Service) DisplaySummary() {
 	fmt.Printf("   Distribution ID: %s\n", *s.distributionID)
 	fmt.Printf("   Distribution Domain Name: https://%s\n", *s.distribution)
 	fmt.Printf("\n⏳ Note: It may take up to 15 minutes for the CloudFront distribution to be fully deployed\n")
+}
+
+// PrintJSONResult prints a single machine-readable line that scripts and
+// agents can grep for.
+func (s *Service) PrintJSONResult() {
+	out, _ := json.Marshal(map[string]string{
+		"bucket":         s.config.BucketName,
+		"distributionId": *s.distributionID,
+		"url":            "https://" + *s.distribution,
+		"region":         s.config.Region,
+	})
+	fmt.Printf("DEPLOY_RESULT %s\n", out)
+}
+
+// Redeploy re-uploads the website files to the existing bucket and
+// invalidates the CloudFront cache so visitors see the change.
+func (s *Service) Redeploy(ctx context.Context, distributionID string) error {
+	fmt.Printf("📤 Uploading website files to '%s'...\n", s.config.BucketName)
+	if err := utils.UploadWebsiteFiles(ctx, s.awsClients.S3, s.config.BucketName, s.config.WebsiteFolderPath); err != nil {
+		return fmt.Errorf("failed to upload website files: %w", err)
+	}
+	fmt.Printf("♻️  Invalidating CloudFront cache...\n")
+	if err := s.cfService.CreateInvalidation(ctx, distributionID); err != nil {
+		return err
+	}
+	fmt.Printf("🎉 Redeploy complete. The invalidation usually finishes within a minute or two.\n")
+	return nil
 }

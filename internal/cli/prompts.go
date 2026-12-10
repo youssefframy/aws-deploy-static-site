@@ -186,13 +186,12 @@ func getRegion() (string, error) {
 			Selected: "✔ {{ . | green }}",
 		},
 		HideHelp: true,
-		Pointer: promptui.PipeCursor,
+		Pointer:  promptui.PipeCursor,
 	}
 
 	_, result, err := prompt.Run()
 	return result, err
 }
-
 
 func DisplayConfigSummary(config *Config) {
 	fmt.Println("--------------------------------")
