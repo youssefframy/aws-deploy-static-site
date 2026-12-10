@@ -1,40 +1,51 @@
-# Portfolio Builder + AWS Static Site Deployment
+# Portfolio Studio + AWS Site Deploy (agent skills)
 
-> This repo has two parts. **Start with the [Portfolio Builder skill](#portfolio-builder-skill-step-by-step-guide)** if you want a website for yourself or your business. The Go CLI further down is the optional, lower-level deployment tool.
+This repo ships **two independent agent skills** for Kiro and Claude Code, plus an optional Go CLI (further down):
 
-## Portfolio Builder skill: step-by-step guide
+| Skill | What it does | Use it when |
+|---|---|---|
+| **`portfolio-studio`** | Interviews you, lets you pick one of 9 design styles, builds a static portfolio or business site and previews it on your computer | You want a website for yourself or your business |
+| **`aws-site-deploy`** | Publishes any static site folder (plain HTML, or a built React/Vue app in `dist/`) to **your own AWS account** (private S3 + CloudFront, HTTPS), redeploys changes, tears it down | You already have a site, or want to put a `portfolio-studio` site online |
 
-Tell your AI agent about yourself or your business, pick a design, preview the site on your own computer, and publish it on **your own AWS account** (private S3 bucket + CloudFront, HTTPS). No coding needed.
+Install either one alone, or both together (see Step 3). When you ask `portfolio-studio` to put the finished site online, it hands off to `aws-site-deploy`.
+
+## Step-by-step guide
 
 ### Before you start
 | You need | Why |
 |---|---|
-| An AI coding agent: [Kiro](https://kiro.dev) or [Claude Code](https://claude.com/claude-code) | It runs the skill |
-| An AWS account of your own | The site and its (small) bill live there |
-| [AWS CLI v2](https://aws.amazon.com/cli/) logged in to that account | The agent uses it to deploy |
-| [Node.js](https://nodejs.org) (includes `npx`) | Installs the skill; also runs the local preview (or use `python3`, preinstalled on macOS/Linux) |
+| An AI coding agent: [Kiro](https://kiro.dev) or [Claude Code](https://claude.com/claude-code) | It runs the skills |
+| [Node.js](https://nodejs.org) (includes `npx`) | Installs the skills; also runs the local preview (or use `python3`, preinstalled on macOS/Linux) |
+| *Only to publish:* an AWS account of your own, and [AWS CLI v2](https://aws.amazon.com/cli/) logged in to it | The site and its (small) bill live in your account |
 
-### Step 1. Get an AWS account (skip if you have one)
+### Step 1. Get an AWS account (only if you want to publish; skip if you have one)
 1. Sign up at [aws.amazon.com](https://aws.amazon.com) (email + payment card).
 2. Don't use the root login day to day. In the AWS console create an administrator user with **IAM Identity Center** (recommended) or an IAM user.
 
-### Step 2. Install the AWS CLI and log in
+### Step 2. Install the AWS CLI and log in (only to publish)
 1. Install AWS CLI v2 from the link above.
 2. Log in: `aws configure sso` (Identity Center) or `aws configure` (IAM user). Type keys only in your own terminal, never in a chat with the agent.
 3. Check it works: `aws sts get-caller-identity --profile <your-profile>` should print your account id.
 
-### Step 3. Install the skill
-One command, using the [`skills`](https://github.com/vercel-labs/skills) installer:
+### Step 3. Install the skills
+One command per skill, using the [`skills`](https://github.com/vercel-labs/skills) installer:
 ```bash
-npx skills add youssefframy/aws-deploy-static-site --skill portfolio-builder -g
+# build the site
+npx skills add youssefframy/aws-deploy-static-site --skill portfolio-studio -g
+# publish a site to your AWS account
+npx skills add youssefframy/aws-deploy-static-site --skill aws-site-deploy -g
+# or both at once
+npx skills add youssefframy/aws-deploy-static-site --skill portfolio-studio --skill aws-site-deploy -g
 ```
-- `-g` installs it once for all your projects (one copy in `~/.agents/skills/`, linked into each agent's skills folder). Without it, the skill is installed into the current folder (`.kiro/skills/`, `.claude/skills/` and a `skills-lock.json`), which you probably don't want inside your website folder.
-- `--skill portfolio-builder` installs only the skill, not the Go tool in this repo.
+- `-g` installs once for all your projects (one copy in `~/.agents/skills/`, linked into each agent's skills folder). Without it, the skill is installed into the current folder (`.kiro/skills/`, `.claude/skills/` and a `skills-lock.json`), which you probably don't want inside your website folder.
+- `--skill` installs only the skills you name, not the Go tool in this repo.
 - Choose your agent with `-a kiro-cli` and/or `-a claude-code`. Add `-y` to skip the prompts.
 
-Start a new agent session afterwards so it picks the skill up.
+Start a new agent session afterwards so it picks the skills up.
 
-Later: `npx skills list -g` shows what's installed, `npx skills update` gets the latest version, `npx skills remove portfolio-builder` removes it.
+Later: `npx skills list -g` shows what's installed, `npx skills update` gets the latest versions, `npx skills remove <skill-name>` removes one.
+
+**Installed the old `portfolio-builder` skill?** It was split into the two above. Run `npx skills remove portfolio-builder`, then install the new ones.
 
 <details>
 <summary>Notes: Kiro custom agents, telemetry, installing without Node.js</summary>
@@ -44,22 +55,26 @@ Later: `npx skills list -g` shows what's installed, `npx skills update` gets the
 - **Manual install (no Node.js):**
   ```bash
   git clone https://github.com/youssefframy/aws-deploy-static-site.git
-  cp -R aws-deploy-static-site/skills/portfolio-builder ~/.kiro/skills/     # Kiro
-  cp -R aws-deploy-static-site/skills/portfolio-builder ~/.claude/skills/   # Claude Code
+  cp -R aws-deploy-static-site/skills/portfolio-studio ~/.kiro/skills/     # Kiro
+  cp -R aws-deploy-static-site/skills/aws-site-deploy ~/.kiro/skills/
+  cp -R aws-deploy-static-site/skills/portfolio-studio ~/.claude/skills/   # Claude Code
+  cp -R aws-deploy-static-site/skills/aws-site-deploy ~/.claude/skills/
   ```
-  Windows PowerShell: `Copy-Item -Recurse aws-deploy-static-site\skills\portfolio-builder $HOME\.kiro\skills\`
+  Windows PowerShell: `Copy-Item -Recurse aws-deploy-static-site\skills\portfolio-studio $HOME\.kiro\skills\`
 </details>
+
+## Part A: build your site with `portfolio-studio`
 
 ### Step 4. Ask for your site
 Open your agent in an empty folder and say something like:
-- *"Build me a portfolio site and deploy it."*
+- *"Build me a portfolio site."*
 - *"I run a bakery in Alexandria, make me a website."*
 
 ### Step 5. Answer the interview
 The agent asks a few questions at a time: personal brand or business, your name/brand and what you do, what visitors should do, your projects or services, proof (clients, results, reviews), contact details and socials. Have your photo, logo or CV file paths ready. It only uses what you tell it and never invents projects, numbers or testimonials.
 
 ### Step 6. Pick a style
-The agent opens a gallery (`skills/portfolio-builder/assets/style-gallery.html`) and recommends two styles for you:
+The agent opens a gallery (`skills/portfolio-studio/assets/style-gallery.html`) and recommends two styles for you:
 
 | Style | Feels like |
 |---|---|
@@ -76,35 +91,39 @@ The agent opens a gallery (`skills/portfolio-builder/assets/style-gallery.html`)
 ### Step 7. Preview on your computer
 The agent builds the site into `portfolio-site/`, starts a local server and opens `http://localhost:8080` in your browser. Nothing is online yet and AWS is not touched. Ask for changes ("bigger headline", "try the zine style", "add my GitHub") and refresh until you like it, then say you approve.
 
+## Part B: publish with `aws-site-deploy`
+
+You can continue straight from Part A ("yes, put it online"), or use this skill on its own for any folder: *"deploy the site in ./dist to AWS"*.
+
 ### Step 8. Choose how to deploy
-After you approve, the agent offers:
+The agent offers:
 1. **Deploy it for me**: the agent runs the AWS commands with your profile.
 2. **I'll do it myself**: it gives you the exact commands (your bucket name and region filled in) to run whenever you want.
-3. **Not now**: the site stays in `portfolio-site/`.
+3. **Not now**: the site stays in its folder.
 
 ### Step 9. Deploy (option 1)
 The agent will:
-1. Ask which **AWS profile** and **region** to use (default `us-east-1`) and suggest a unique **bucket name**.
+1. Ask which **AWS profile** and **region** to use (default `us-east-1`) and suggest a unique **bucket name**. If the site is a single-page app with client-side routing, it asks that too.
 2. Run read-only checks and show your **AWS account id**. Confirm it is your own account.
 3. Tell you what it will create and wait for your **yes**: a private S3 bucket, a CloudFront distribution with HTTPS, and the access rule that lets only CloudFront read the bucket.
 4. Run the commands one by one, stopping at the first error.
-5. Give you the `https://xxxx.cloudfront.net` link and save `.portfolio-deploy.json` (so it knows your site later).
+5. Give you the `https://xxxx.cloudfront.net` link and save `.aws-site-deploy.json` (so it knows your site later).
 
 CloudFront takes **5-15 minutes** to go live; an "access denied" page at first is normal.
 
 ### Step 10. Update the site later
-Open the same folder and ask *"update my portfolio, add this new project"*. The agent previews the change locally, then re-uploads the files and clears the CloudFront cache. It won't create a second site.
+Open the same folder and ask *"update my site, I changed the headline"*. The agent re-uploads the files and clears the CloudFront cache. It won't create a second site.
 
 ### Cost, safety and clean-up
 - The bucket is private (public access blocked). Visitors only reach the site through CloudFront over HTTPS.
-- You pay AWS directly. A small portfolio typically costs cents per month; set a budget alert in AWS Billing if you want a guardrail.
+- You pay AWS directly. A small static site typically costs cents per month; set a budget alert in AWS Billing if you want a guardrail.
 - Custom domain (`yourname.com`)? Ask the agent; it needs a free ACM certificate and a DNS record, and is a separate step from the first deploy.
-- To remove everything, ask *"tear down my portfolio"*. The agent confirms the exact bucket and distribution before deleting anything.
+- To remove everything, ask *"tear down my site"*. The agent confirms the exact bucket and distribution before deleting anything.
 
 ### Troubleshooting
 | Problem | Fix |
 |---|---|
-| Agent doesn't use the skill | Start a new session. Run `npx skills list` to confirm it's installed, or check that `~/.kiro/skills/portfolio-builder` (or `~/.claude/skills/portfolio-builder`) contains `SKILL.md`. Installed without `-g`? Then it only exists in the folder you ran the command in. |
+| Agent doesn't use the skill | Start a new session. Run `npx skills list` to confirm it's installed, or check that `~/.kiro/skills/portfolio-studio` / `aws-site-deploy` (or the `~/.claude/skills/` equivalents) contain `SKILL.md`. Installed without `-g`? Then it only exists in the folder you ran the command in. |
 | `npx: command not found` | Install Node.js from nodejs.org, or use the manual install in Step 3 |
 | "Unable to locate credentials" / token expired | `aws sso login --profile <name>`, or re-run `aws configure` |
 | "Bucket already exists" | Bucket names are global; let the agent pick a new suffix |
