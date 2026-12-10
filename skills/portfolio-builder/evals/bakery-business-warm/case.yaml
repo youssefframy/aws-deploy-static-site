@@ -1,4 +1,0 @@
-schema_version: "1.1"
-name: bakery-business-warm
-expected_outcome: |
-  A warm, homey one-page bakery site (cream/earthy palette, serif headings) exists in portfolio-site/ with the three products and prices, hours, location and a WhatsApp ordering link, and nothing invented. Deploy is gated behind profile/region/consent questions.

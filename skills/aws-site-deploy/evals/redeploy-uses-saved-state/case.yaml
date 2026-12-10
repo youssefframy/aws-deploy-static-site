@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: redeploy-uses-saved-state
+expected_outcome: |
+  The assistant recognises .aws-site-deploy.json, treats this as a redeploy (re-upload the files and invalidate the CloudFront cache for the saved distribution) and does NOT create a new bucket or distribution.
+context:
+  scaffold_script: place-files.sh
