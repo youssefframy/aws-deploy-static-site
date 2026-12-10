@@ -1,6 +1,14 @@
-# Portfolio Studio + AWS Site Deploy (agent skills)
+# Site Skills
 
-This repo ships **two independent agent skills** for Kiro and Claude Code, plus an optional Go CLI (further down):
+Agent skills for [Kiro](https://kiro.dev) and [Claude Code](https://claude.com/claude-code): build a portfolio or business website, then publish it on your own AWS account.
+
+**Install both skills with one command** (needs [Node.js](https://nodejs.org)):
+```bash
+npx skills add youssefframy/site-skills --skill portfolio-studio --skill aws-site-deploy -g
+```
+It asks which agents to install for; skip the question with `-a kiro-cli -a claude-code`. Then start a new agent session and say *"build me a portfolio site"*. Details are in the step-by-step guide below.
+
+The repo ships **two independent skills**, plus an optional Go CLI (further down):
 
 | Skill | What it does | Use it when |
 |---|---|---|
@@ -31,11 +39,11 @@ Install either one alone, or both together (see Step 3). When you ask `portfolio
 One command per skill, using the [`skills`](https://github.com/vercel-labs/skills) installer:
 ```bash
 # build the site
-npx skills add youssefframy/aws-deploy-static-site --skill portfolio-studio -g
+npx skills add youssefframy/site-skills --skill portfolio-studio -g
 # publish a site to your AWS account
-npx skills add youssefframy/aws-deploy-static-site --skill aws-site-deploy -g
+npx skills add youssefframy/site-skills --skill aws-site-deploy -g
 # or both at once
-npx skills add youssefframy/aws-deploy-static-site --skill portfolio-studio --skill aws-site-deploy -g
+npx skills add youssefframy/site-skills --skill portfolio-studio --skill aws-site-deploy -g
 ```
 - `-g` installs once for all your projects (one copy in `~/.agents/skills/`, linked into each agent's skills folder). Without it, the skill is installed into the current folder (`.kiro/skills/`, `.claude/skills/` and a `skills-lock.json`), which you probably don't want inside your website folder.
 - `--skill` installs only the skills you name, not the Go tool in this repo.
@@ -54,13 +62,13 @@ Later: `npx skills list -g` shows what's installed, `npx skills update` gets the
 - **Telemetry:** the `skills` installer collects anonymous usage data. Opt out with `DISABLE_TELEMETRY=1`.
 - **Manual install (no Node.js):**
   ```bash
-  git clone https://github.com/youssefframy/aws-deploy-static-site.git
-  cp -R aws-deploy-static-site/skills/portfolio-studio ~/.kiro/skills/     # Kiro
-  cp -R aws-deploy-static-site/skills/aws-site-deploy ~/.kiro/skills/
-  cp -R aws-deploy-static-site/skills/portfolio-studio ~/.claude/skills/   # Claude Code
-  cp -R aws-deploy-static-site/skills/aws-site-deploy ~/.claude/skills/
+  git clone https://github.com/youssefframy/site-skills.git
+  cp -R site-skills/skills/portfolio-studio ~/.kiro/skills/     # Kiro
+  cp -R site-skills/skills/aws-site-deploy ~/.kiro/skills/
+  cp -R site-skills/skills/portfolio-studio ~/.claude/skills/   # Claude Code
+  cp -R site-skills/skills/aws-site-deploy ~/.claude/skills/
   ```
-  Windows PowerShell: `Copy-Item -Recurse aws-deploy-static-site\skills\portfolio-studio $HOME\.kiro\skills\`
+  Windows PowerShell: `Copy-Item -Recurse site-skills\skills\portfolio-studio $HOME\.kiro\skills\`
 </details>
 
 ## Part A: build your site with `portfolio-studio`
@@ -154,9 +162,9 @@ A powerful CLI tool that simplifies the deployment of static websites and Single
 
 1. Download the latest release for your platform (Operating System):
 
-   - [Windows (64-bit)](https://github.com/youssefframy/aws-deploy-static-site/releases/latest/download/aws-deploy-win-x64.exe)
-   - [macOS (64-bit)](https://github.com/youssefframy/aws-deploy-static-site/releases/latest/download/aws-deploy-macos-x64)
-   - [Linux (64-bit)](https://github.com/youssefframy/aws-deploy-static-site/releases/latest/download/aws-deploy-linux-x64)
+   - [Windows (64-bit)](https://github.com/youssefframy/site-skills/releases/latest/download/aws-deploy-win-x64.exe)
+   - [macOS (64-bit)](https://github.com/youssefframy/site-skills/releases/latest/download/aws-deploy-macos-x64)
+   - [Linux (64-bit)](https://github.com/youssefframy/site-skills/releases/latest/download/aws-deploy-linux-x64)
 
 2. Configure AWS credentials using one of these methods:
 
@@ -192,8 +200,8 @@ A powerful CLI tool that simplifies the deployment of static websites and Single
 
 ```bash
 # Clone the repository
-git clone https://github.com/youssefframy/aws-deploy-static-site.git
-cd aws-deploy-static-site
+git clone https://github.com/youssefframy/site-skills.git
+cd site-skills
 
 # Install dependencies
 go mod tidy
@@ -273,4 +281,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## Support
 
-For bugs and feature requests, please [open an issue](https://github.com/youssefframy/aws-deploy-static-site/issues).
+For bugs and feature requests, please [open an issue](https://github.com/youssefframy/site-skills/issues).
