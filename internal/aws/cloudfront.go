@@ -36,8 +36,8 @@ func (cf *CloudFrontService) CreateOriginAccessControl(ctx context.Context) (*st
 		OriginAccessControlConfig: &types.OriginAccessControlConfig{
 			Name:                          aws.String(fmt.Sprintf("%s-origin-access-control", cf.bucketName)),
 			OriginAccessControlOriginType: "s3",
-			SigningBehavior:              "always",
-			SigningProtocol:              "sigv4",
+			SigningBehavior:               "always",
+			SigningProtocol:               "sigv4",
 		},
 	})
 	if err != nil {
@@ -52,15 +52,15 @@ func (cf *CloudFrontService) CreateDistribution(ctx context.Context, oacId *stri
 	distConfig := &types.DistributionConfig{
 		CallerReference: aws.String(fmt.Sprintf("cli-%d", time.Now().Unix())),
 		Comment:         aws.String(cf.description),
-		Enabled:        aws.Bool(true),
-		IsIPV6Enabled:  aws.Bool(true),
+		Enabled:         aws.Bool(true),
+		IsIPV6Enabled:   aws.Bool(true),
 		Origins: &types.Origins{
 			Items: []types.Origin{
 				{
 					DomainName:            aws.String(fmt.Sprintf("%s.s3.%s.amazonaws.com", cf.bucketName, cf.region)),
 					Id:                    aws.String("S3Origin"),
 					OriginAccessControlId: oacId,
-					S3OriginConfig:        &types.S3OriginConfig{
+					S3OriginConfig: &types.S3OriginConfig{
 						OriginAccessIdentity: aws.String(""),
 					},
 				},
@@ -108,4 +108,22 @@ func (cf *CloudFrontService) CreateDistribution(ctx context.Context, oacId *stri
 	}
 
 	return resp.Distribution, nil
+}
+
+// CreateInvalidation invalidates every path in the distribution's cache.
+func (cf *CloudFrontService) CreateInvalidation(ctx context.Context, distributionID string) error {
+	_, err := cf.client.CreateInvalidation(ctx, &cloudfront.CreateInvalidationInput{
+		DistributionId: aws.String(distributionID),
+		InvalidationBatch: &types.InvalidationBatch{
+			CallerReference: aws.String(fmt.Sprintf("redeploy-%d", time.Now().UnixNano())),
+			Paths: &types.Paths{
+				Quantity: aws.Int32(1),
+				Items:    []string{"/*"},
+			},
+		},
+	})
+	if err != nil {
+		return fmt.Errorf("failed to create invalidation: %w", err)
+	}
+	return nil
 }

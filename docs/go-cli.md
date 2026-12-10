@@ -26,6 +26,37 @@ go run main.go
 
 The tool asks for the deployment type (static website or SPA), AWS profile, bucket name, website folder, CloudFront description and region. CloudFront takes 10-15 minutes to finish propagating.
 
+## Non-interactive usage (flags)
+
+Pass flags to skip the prompts (useful for scripts, CI and AI agents). With no flags the interactive prompts run as before.
+
+```bash
+# validate inputs only, no AWS calls
+./aws-deploy --dry-run --bucket my-site-1a2b --path ./site --profile myprofile --region us-east-1
+
+# deploy, then print one machine-readable line: DEPLOY_RESULT {"bucket":..,"distributionId":..,"url":..,"region":..}
+./aws-deploy --yes --json --type static --bucket my-site-1a2b --path ./site --profile myprofile --region us-east-1
+
+# push changes to an existing site: re-upload + CloudFront invalidation
+./aws-deploy --redeploy --distribution-id E123ABC456 --bucket my-site-1a2b --path ./site --profile myprofile --region us-east-1
+```
+
+| Flag | Meaning | Default |
+|---|---|---|
+| `--type` | `static` or `spa` | `static` |
+| `--profile` | AWS shared-config profile | `default` |
+| `--bucket` | S3 bucket name (required) | |
+| `--path` | folder with the website files (required, needs `index.html`) | |
+| `--region` | AWS region | `us-east-1` |
+| `--description` | CloudFront distribution description | `Distribution for <bucket>` |
+| `--dry-run` | validate and print the plan, no AWS calls | |
+| `--json` | print the `DEPLOY_RESULT` line on success | |
+| `--redeploy` + `--distribution-id` | update an existing site | |
+
+HTML files are uploaded with `Cache-Control: no-cache` so updates show immediately; other assets are cached for a year. Redeploys also invalidate `/*`. Extra permission for redeploys: `cloudfront:CreateInvalidation`.
+
+macOS builds: `GOOS=darwin GOARCH=arm64 go build -o bin/aws-deploy-macos-arm64 .` (use `amd64` for Intel).
+
 ## What it does
 
 1. Creates a private S3 bucket with public access blocked

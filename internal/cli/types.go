@@ -13,5 +13,5 @@ type Config struct {
 // DeploymentType constants
 const (
 	StaticWebsite = "1"
-	SPA          = "2"
+	SPA           = "2"
 )
