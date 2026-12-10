@@ -12,7 +12,7 @@ Tell your AI agent about yourself or your business, pick a design, preview the s
 | An AI coding agent: [Kiro](https://kiro.dev) or [Claude Code](https://claude.com/claude-code) | It runs the skill |
 | An AWS account of your own | The site and its (small) bill live there |
 | [AWS CLI v2](https://aws.amazon.com/cli/) logged in to that account | The agent uses it to deploy |
-| `python3` (preinstalled on macOS/Linux) or Node.js | Runs the local preview |
+| [Node.js](https://nodejs.org) (includes `npx`) | Installs the skill; also runs the local preview (or use `python3`, preinstalled on macOS/Linux) |
 
 ### Step 1. Get an AWS account (skip if you have one)
 1. Sign up at [aws.amazon.com](https://aws.amazon.com) (email + payment card).
@@ -24,14 +24,31 @@ Tell your AI agent about yourself or your business, pick a design, preview the s
 3. Check it works: `aws sts get-caller-identity --profile <your-profile>` should print your account id.
 
 ### Step 3. Install the skill
+One command, using the [`skills`](https://github.com/vercel-labs/skills) installer:
 ```bash
-git clone https://github.com/youssefframy/aws-deploy-static-site.git
-# Kiro
-cp -R aws-deploy-static-site/skills/portfolio-builder ~/.kiro/skills/
-# or Claude Code
-cp -R aws-deploy-static-site/skills/portfolio-builder ~/.claude/skills/
+npx skills add youssefframy/aws-deploy-static-site --skill portfolio-builder -g
 ```
-(Windows PowerShell: `Copy-Item -Recurse aws-deploy-static-site\skills\portfolio-builder $HOME\.kiro\skills\`.) Start a new agent session so it picks the skill up.
+- `-g` installs it once for all your projects (one copy in `~/.agents/skills/`, linked into each agent's skills folder). Without it, the skill is installed into the current folder (`.kiro/skills/`, `.claude/skills/` and a `skills-lock.json`), which you probably don't want inside your website folder.
+- `--skill portfolio-builder` installs only the skill, not the Go tool in this repo.
+- Choose your agent with `-a kiro-cli` and/or `-a claude-code`. Add `-y` to skip the prompts.
+
+Start a new agent session afterwards so it picks the skill up.
+
+Later: `npx skills list -g` shows what's installed, `npx skills update` gets the latest version, `npx skills remove portfolio-builder` removes it.
+
+<details>
+<summary>Notes: Kiro custom agents, telemetry, installing without Node.js</summary>
+
+- **Kiro custom agents:** Kiro's default agent loads installed skills automatically. A custom agent needs `"resources": ["skill://.kiro/skills/**/SKILL.md"]` in `.kiro/agents/<agent>.json`.
+- **Telemetry:** the `skills` installer collects anonymous usage data. Opt out with `DISABLE_TELEMETRY=1`.
+- **Manual install (no Node.js):**
+  ```bash
+  git clone https://github.com/youssefframy/aws-deploy-static-site.git
+  cp -R aws-deploy-static-site/skills/portfolio-builder ~/.kiro/skills/     # Kiro
+  cp -R aws-deploy-static-site/skills/portfolio-builder ~/.claude/skills/   # Claude Code
+  ```
+  Windows PowerShell: `Copy-Item -Recurse aws-deploy-static-site\skills\portfolio-builder $HOME\.kiro\skills\`
+</details>
 
 ### Step 4. Ask for your site
 Open your agent in an empty folder and say something like:
@@ -87,7 +104,8 @@ Open the same folder and ask *"update my portfolio, add this new project"*. The 
 ### Troubleshooting
 | Problem | Fix |
 |---|---|
-| Agent doesn't use the skill | Start a new session; check the folder is `~/.kiro/skills/portfolio-builder` (or `~/.claude/skills/...`) and contains `SKILL.md` |
+| Agent doesn't use the skill | Start a new session. Run `npx skills list` to confirm it's installed, or check that `~/.kiro/skills/portfolio-builder` (or `~/.claude/skills/portfolio-builder`) contains `SKILL.md`. Installed without `-g`? Then it only exists in the folder you ran the command in. |
+| `npx: command not found` | Install Node.js from nodejs.org, or use the manual install in Step 3 |
 | "Unable to locate credentials" / token expired | `aws sso login --profile <name>`, or re-run `aws configure` |
 | "Bucket already exists" | Bucket names are global; let the agent pick a new suffix |
 | Site shows "Access denied" right after deploy | Wait up to 15 minutes |
