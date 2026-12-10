@@ -1,6 +1,6 @@
 # Site Skills
 
-A growing collection of **agent skills** for [Kiro](https://kiro.dev) and [Claude Code](https://claude.com/claude-code): practical, tested workflows that teach your AI agent how to do a job properly, with best practices built in. Install only the ones you need.
+A growing collection of **agent skills** that work with any coding agent or AI harness that supports the open [Agent Skills](https://github.com/vercel-labs/skills) format (a folder with a `SKILL.md`): Claude Code, Kiro and many more. Practical, tested workflows that teach your agent how to do a job properly, with best practices built in. Install only the ones you need.
 
 ![Demo: prompt, questions, 9 styles, local preview, publish to your own AWS](docs/demo.gif)
 
@@ -19,7 +19,7 @@ npx skills add youssefframy/site-skills --skill portfolio-studio --skill aws-sit
 npx skills add youssefframy/site-skills --skill '*' -g
 ```
 
-It asks which agents to install for. To skip the question, add `-a kiro-cli -a claude-code`. Then start a **new** agent session and just ask for what you want; the agent picks the right skill.
+The installer detects your agents and asks which to install for. To choose yourself, add `-a <agent>` (for example `-a claude-code -a kiro-cli`), or `-a '*'` for every supported agent. [Full list of supported agents](https://github.com/vercel-labs/skills#supported-agents). Then start a **new** agent session and just ask for what you want; the agent picks the right skill.
 
 ## Skills
 
@@ -97,15 +97,14 @@ Installed the old combined `portfolio-builder` skill? Run `npx skills remove por
 | Changes don't show after an update | Hard-refresh the browser (Cmd/Ctrl+Shift+R) |
 
 <details>
-<summary>More: manual install, Kiro custom agents, telemetry</summary>
+<summary>More: manual install, agent-specific notes, telemetry</summary>
 
 - **Manual install (no Node.js):**
   ```bash
   git clone https://github.com/youssefframy/site-skills.git
-  cp -R site-skills/skills/* ~/.kiro/skills/     # Kiro
-  cp -R site-skills/skills/* ~/.claude/skills/   # Claude Code
+  cp -R site-skills/skills/* <your-agent's-skills-folder>/
   ```
-  Windows PowerShell: `Copy-Item -Recurse site-skills\skills\* $HOME\.kiro\skills\`
+  The folder depends on your agent, for example `~/.claude/skills/` (Claude Code) or `~/.kiro/skills/` (Kiro). An agent with no skills support can still use one: give it a skill's `SKILL.md` and ask it to follow the steps.
 - **Kiro custom agents:** Kiro's default agent loads installed skills automatically. A custom agent needs `"resources": ["skill://.kiro/skills/**/SKILL.md"]` in `.kiro/agents/<agent>.json`.
 - **Telemetry:** the `skills` installer collects anonymous usage data. Opt out with `DISABLE_TELEMETRY=1`.
 </details>
