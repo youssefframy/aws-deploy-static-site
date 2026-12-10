@@ -65,7 +65,7 @@ Tell the user what to look at and suggest the browser's responsive mode for phon
 After they approve the preview, ask whether they want it online. Publishing is handled by the **aws-site-deploy** skill, which puts the folder on the user's *own* AWS account (private S3 bucket + CloudFront, HTTPS) and asks for consent before creating anything.
 
 - **Yes, and the skill is available:** use it on `./portfolio-site` (a plain static site, not an SPA). Suggest the bucket name prefix `<brand-slug>-portfolio`.
-- **Yes, but the skill is not installed:** tell them to run `npx skills add youssefframy/aws-deploy-static-site --skill aws-site-deploy -g`, then start a new session and ask again. Do not improvise AWS commands yourself.
+- **Yes, but the skill is not installed:** tell them to run `npx skills add youssefframy/site-skills --skill aws-site-deploy -g`, then start a new session and ask again. Do not improvise AWS commands yourself.
 - **Not now:** the finished site stays in `portfolio-site/`. It is plain HTML, so any static host works later.
 
 ### 6. Updating later
