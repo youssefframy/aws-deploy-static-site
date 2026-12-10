@@ -2,6 +2,8 @@
 
 Two skills for [Kiro](https://kiro.dev) and [Claude Code](https://claude.com/claude-code): **build a portfolio or business website with an AI agent, then publish it on your own AWS account.**
 
+![Demo: prompt, questions, 9 styles, local preview, publish to your own AWS](docs/demo.gif)
+
 ## Install
 
 You need [Node.js](https://nodejs.org). Then run one command to install both skills:
